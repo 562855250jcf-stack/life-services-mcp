@@ -11,10 +11,15 @@
     "type": "git",
     "url": "https://github.com/562855250jcf-stack/life-services-mcp.git"
   },
-  "description": "A local-first MCP gateway for Codex and DeepSeek Harness.",
+  "description": "A local-first MCP gateway for Codex, DeepSeek Harness and ChatGPT.",
   "scripts": {
     "start": "node plugins/life-services/server.mjs",
     "test": "node --test",
+    "test:chatgpt": "node --test test/chatgpt-http.test.mjs test/chatgpt-tunnel.test.mjs",
+    "chatgpt:stdio": "node plugins/life-services/chatgpt.mjs",
+    "chatgpt:http": "node plugins/life-services/chatgpt.mjs --http",
+    "chatgpt:doctor": "node scripts/chatgpt-tunnel.mjs doctor",
+    "chatgpt:run": "node scripts/chatgpt-tunnel.mjs run",
     "config:codex": "node scripts/codex-config.mjs",
     "config:dsh": "node scripts/dsh-config.mjs",
     "check": "node plugins/life-services/server.mjs check"

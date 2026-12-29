@@ -2,13 +2,15 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-157f75)](LICENSE)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.11-276749)
-![MCP](https://img.shields.io/badge/MCP-stdio-334155)
+![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20Streamable%20HTTP-334155)
 
 用一套本地 MCP 服务连接 **Codex** 和 **DeepSeek Harness（DSH）**。两个客户端可以共用同一份源码，分别启动独立进程。默认只读，不需要安装 npm 依赖，也不会自动读取 DSH 账号。
 
+**ChatGPT 私有接入**使用独立的[只读入口和 Secure MCP Tunnel 指南](docs/CHATGPT.md)。默认仅开放天气，可按需添加瑞幸门店等查询。支持 stdio 和可选的本机 Streamable HTTP。网页端需另行授权，手机端须单独实测。
+
 > “查一下明天苏州的天气，再看南京出发、上午九点前到的高铁。如果没接入 12306，只告诉我天气和缺少的配置。”
 
-[Codex 接入](docs/CODEX.md) · [DSH 接入](docs/DSH.md) · [服务与授权](#服务与授权) · [安全与隐私](#安全与隐私) · [开发与扩展](#开发与扩展)
+[Codex 接入](docs/CODEX.md) · [DSH 接入](docs/DSH.md) · [ChatGPT 接入](docs/CHATGPT.md) · [服务与授权](#服务与授权) · [安全与隐私](#安全与隐私) · [开发与扩展](#开发与扩展)
 
 ## 先跑通一次查询
 
@@ -36,6 +38,10 @@ node plugins/life-services/server.mjs check weather
 1. 离线测试可以说“用 life_query 调用 weather 模块的 weather_capabilities，参数为空对象”。应返回离线能力说明。
 2. 在线测试可以说“用生活服务查南京现在的天气，并给出数据时间和来源”。查询需要能访问 Open-Meteo，并会把城市名发送给地名检索服务。
 
+## ChatGPT 离线自检
+
+在仓库根目录运行 `npm run test:chatgpt`，无需密钥、下载依赖或创建隧道。测试使用真实 Node 子进程和回环 HTTP，模拟官方客户端调用边界与瑞幸数据。通过后按[配置与分端验收](docs/CHATGPT.md)连接真实隧道。
+
 ## 服务与授权
 
 下表列出 8 个已登记的模块。只有天气内置了完整查询程序。外部服务的功能取决于账号授权、地区和上游实际公布的工具。插件不提供共享账号、付费额度或第三方程序。
@@ -61,7 +67,9 @@ env_vars = ["LIFE_AMAP_KEY", "LIFE_RAIL_ENTRY"]
 
 **已在使用 DSH 的用户**可以选择向服务进程传入 `LIFE_USE_DSH=1`。此时缺少独立配置的模块可尝试复用当前用户主目录下原有 DSH 桌面配置、已安装的 YAML 库和既有入口。此兼容方式依赖原有目录结构，主要面向 Windows。DSH 作为客户端接入本插件时无需开启此选项。服务不会写回原配置。只在你信任该电脑及既有 DSH 安装时启用。
 
-## 六个统一工具
+## Codex 与 DSH 的六个统一工具
+
+ChatGPT 专用入口只提供前三个工具，且仅允许经过筛选的查询。下文涉及写入的配置仅适用于原有桌面入口。
 
 | 操作 | 作用 |
 | --- | --- |
@@ -88,7 +96,7 @@ env_vars = ["LIFE_AMAP_KEY", "LIFE_RAIL_ENTRY"]
 - **先核对，再提交。** 核对对象、数量、地点、时间和费用。只有用户在下一轮明确同意后，客户端才应提交原摘要、一次性编号及 `confirmed: true`。编号 3 分钟内有效，同进程仅保留最新一笔。提交前消耗编号，失败不自动重发，结果未知时先查订单。
 - **确认编号不能验证人的身份。** 客户端也能看到编号，必须另行启用客户端侧的人为审批。无法保证审批时，请保持只读。Codex 本地生成的配置将 `life_confirm` 设置为要求确认。
 - **保护个人信息。** 上游会收到业务所需参数，客户端会话可能保留订单内容。请勿把密钥、完整配置、住址、手机号或订单明细放进仓库、截图或公开 Issue。只加载自己信任的 Node 脚本，进程隔离不能替代权限控制。
-- HTTP 连接使用注册表中固定的 HTTPS 地址，拒绝重定向。未登记操作和明确标注为破坏性操作的查询会被拦截。外部工具返回的内容仅作为数据使用。
+- 上游 HTTP 连接使用注册表中固定的 HTTPS 地址，拒绝重定向。未登记操作和明确标注为破坏性操作的查询会被拦截。外部工具返回的内容仅作为数据使用。
 
 ## 开发与扩展
 
