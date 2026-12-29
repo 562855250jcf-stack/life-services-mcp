@@ -1,0 +1,22 @@
+{
+  "name": "life-services-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/562855250jcf-stack/life-services-mcp.git"
+  },
+  "description": "A local-first MCP gateway for Codex and DeepSeek Harness.",
+  "scripts": {
+    "start": "node plugins/life-services/server.mjs",
+    "test": "node --test",
+    "config:codex": "node scripts/codex-config.mjs",
+    "config:dsh": "node scripts/dsh-config.mjs",
+    "check": "node plugins/life-services/server.mjs check"
+  }
+}

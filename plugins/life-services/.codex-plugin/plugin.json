@@ -1,0 +1,23 @@
+{
+  "name": "life-services",
+  "version": "1.0.0",
+  "description": "统一查询天气、火车票、路线、出行、酒店、瑞幸和麦当劳，提交操作前核对。",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "生活服务",
+    "shortDescription": "查天气、规划出行、比酒店、选餐饮",
+    "longDescription": "供 Codex 和 DeepSeek Harness 使用的 8 个服务模块。内置天气查询，按需配置出行与餐饮服务。默认只读。",
+    "developerName": "562855250jcf-stack",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "帮我看明天去苏州的天气和车次。",
+      "查附近的瑞幸，先看看冰美式多少钱。"
+    ],
+    "brandColor": "#006D66"
+  }
+}

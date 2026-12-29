@@ -1,0 +1,20 @@
+{
+  "name": "local-life",
+  "interface": {
+    "displayName": "Life Services MCP"
+  },
+  "plugins": [
+    {
+      "name": "life-services",
+      "source": {
+        "source": "local",
+        "path": "./plugins/life-services"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

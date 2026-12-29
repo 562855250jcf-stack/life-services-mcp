@@ -1,0 +1,195 @@
+[
+  {
+    "id": "weather",
+    "title": "天气",
+    "about": "离线能力说明、当前天气模型估算、1 至 7 天预报及空气质量",
+    "source": "builtin",
+    "entry": "weather",
+    "timeoutMs": 25000,
+    "read": [
+      "weather_capabilities",
+      "weather_now",
+      "weather_forecast",
+      "air_quality"
+    ]
+  },
+  {
+    "id": "rail",
+    "title": "铁路 12306",
+    "about": "车站、车次、余票、中转及经停站，仅查询",
+    "source": "mcp-12306",
+    "entry": "AppData/Roaming/npm/node_modules/12306-mcp/build/index.js",
+    "timeoutMs": 45000,
+    "read": [
+      "get-current-date",
+      "get-stations-code-in-city",
+      "get-station-code-of-citys",
+      "get-station-code-by-names",
+      "get-station-by-telecode",
+      "get-tickets",
+      "get-interline-tickets",
+      "get-train-route-stations"
+    ]
+  },
+  {
+    "id": "amap",
+    "title": "高德地图",
+    "about": "地点、经纬度、周边、路线、距离和通勤时间",
+    "source": "mcp-amap-maps",
+    "endpoint": "https://mcp.amap.com/mcp",
+    "auth": "key",
+    "timeoutMs": 25000,
+    "read": [
+      "maps_direction_bicycling",
+      "maps_direction_driving",
+      "maps_direction_transit_integrated",
+      "maps_direction_walking",
+      "maps_distance",
+      "maps_geo",
+      "maps_regeocode",
+      "maps_ip_location",
+      "maps_schema_personal_map",
+      "maps_around_search",
+      "maps_search_detail",
+      "maps_text_search",
+      "maps_schema_navi",
+      "maps_schema_take_taxi",
+      "maps_weather"
+    ]
+  },
+  {
+    "id": "didi",
+    "title": "滴滴出行",
+    "about": "打车估价和行程查询，叫车或取消前需确认",
+    "source": "mcp-didi-ride",
+    "endpoint": "https://mcp.didichuxing.com/mcp-servers",
+    "auth": "key",
+    "timeoutMs": 30000,
+    "read": [
+      "taxi_estimate",
+      "taxi_generate_ride_app_link",
+      "taxi_query_order",
+      "taxi_get_driver_location",
+      "maps_textsearch",
+      "maps_regeocode",
+      "maps_place_around",
+      "maps_direction_driving",
+      "maps_direction_transit",
+      "maps_direction_walking",
+      "maps_direction_bicycling"
+    ],
+    "write": [
+      "taxi_create_order",
+      "taxi_cancel_order"
+    ]
+  },
+  {
+    "id": "flyai",
+    "title": "飞猪",
+    "about": "航班、酒店、车次、景点门票及综合搜索",
+    "source": "mcp-life-flyai",
+    "entry": ".dsh/mcp-servers/life-flyai/server.mjs",
+    "timeoutMs": 90000,
+    "read": [
+      "search_hotel",
+      "search_flight",
+      "search_poi",
+      "search_train",
+      "keyword_search",
+      "ai_search",
+      "search_marriott_hotel",
+      "search_marriott_package"
+    ]
+  },
+  {
+    "id": "hotel",
+    "title": "RollingGo 酒店",
+    "about": "查酒店、房型和房价，预订和取消需确认",
+    "source": "mcp-rollinggo-hotel",
+    "endpoint": "https://mcp.rollinggo.cn/mcp",
+    "auth": "header",
+    "timeoutMs": 45000,
+    "read": [
+      "getHotelStaticInfo",
+      "getHotelSearchTags",
+      "searchHotels",
+      "getHotelDetail",
+      "getHotelRooms",
+      "getOrderDetail",
+      "queryOrderDetail"
+    ],
+    "write": [
+      "createOrder",
+      "cancelOrder"
+    ]
+  },
+  {
+    "id": "luckin",
+    "title": "瑞幸咖啡",
+    "about": "附近门店、饮品、规格、订单预览、下单及取消",
+    "source": "coffee-bridge.json",
+    "endpoint": "https://gwmcp.lkcoffee.com/order/user/mcp",
+    "auth": "token",
+    "timeoutMs": 30000,
+    "read": [
+      "queryShopList",
+      "searchProductForMcp",
+      "queryProductDetailInfo",
+      "queryOrderDetailInfo",
+      "previewOrder",
+      "switchProduct"
+    ],
+    "write": [
+      "createOrder",
+      "cancelOrder"
+    ]
+  },
+  {
+    "id": "mcd",
+    "title": "麦当劳",
+    "about": "门店、菜单、营养、优惠券、试算及订单",
+    "source": "dsh-mcd-mcp.json",
+    "endpoint": "https://mcp.mcd.cn/",
+    "auth": "token",
+    "timeoutMs": 30000,
+    "read": [
+      "available-coupons",
+      "calculate-price",
+      "campaign-calendar",
+      "delivery-query-addresses",
+      "delivery-query-stores",
+      "list-nutrition-foods",
+      "mall-gift-products",
+      "mall-order-detail",
+      "mall-order-list",
+      "mall-product-detail",
+      "now-time-info",
+      "order-list",
+      "query-lottery-info",
+      "query-mall-products",
+      "query-meal-assistance",
+      "query-meal-detail",
+      "query-meals",
+      "query-my-account",
+      "query-my-coupons",
+      "query-my-prizes",
+      "query-nearby-stores",
+      "query-order",
+      "query-party-city",
+      "query-party-store",
+      "query-party-store-date",
+      "query-party-store-session",
+      "query-promotions",
+      "query-store-coupons"
+    ],
+    "write": [
+      "create-order",
+      "cancel-order",
+      "auto-bind-coupons",
+      "delivery-create-address",
+      "draw-lottery",
+      "mall-create-order",
+      "party-order-create"
+    ]
+  }
+]
