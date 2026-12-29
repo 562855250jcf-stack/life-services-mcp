@@ -21,7 +21,7 @@ test('clean session can call the offline weather tool without DSH or account con
   assert.equal(r.status,0);assert.equal(r.stderr,'');
   const [,list,query,prepare]=r.stdout.trim().split('\n').map(s=>JSON.parse(s).result);
   const directory=JSON.parse(list.content[0].text);
-  assert.ok(directory.length>=9);
+  assert.ok(directory.length>=8);
   assert.match(directory.find(x=>x.id==='rail').config,/LIFE_RAIL_ENTRY/);
   assert.match(directory.find(x=>x.id==='luckin').config,/LIFE_LUCKIN_TOKEN/);
   assert.equal(query.isError,false);

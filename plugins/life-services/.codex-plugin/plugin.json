@@ -1,13 +1,13 @@
 {
   "name": "life-services",
-  "version": "1.1.0",
-  "description": "统一查询天气、火车票、路线、出行、酒店、餐饮和快递100，提交操作前核对。",
+  "version": "1.0.0",
+  "description": "统一查询天气、火车票、路线、出行、酒店、瑞幸和麦当劳，提交操作前核对。",
   "mcpServers": "./.mcp.json",
   "skills": "./skills/",
   "interface": {
     "displayName": "生活服务",
-    "shortDescription": "查天气、规划出行、比酒店、选餐饮、查快递",
-    "longDescription": "供 Codex 和 DeepSeek Harness 使用的 9 个服务模块。内置天气查询，按需配置出行、餐饮及快递服务。默认只读。",
+    "shortDescription": "查天气、规划出行、比酒店、选餐饮",
+    "longDescription": "供 Codex 和 DeepSeek Harness 使用的 8 个服务模块。内置天气查询，按需配置出行与餐饮服务。默认只读。",
     "developerName": "562855250jcf-stack",
     "category": "Productivity",
     "capabilities": [

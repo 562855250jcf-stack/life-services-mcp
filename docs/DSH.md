@@ -39,10 +39,6 @@ node scripts/dsh-config.mjs
 
 如果没有工具，检查命令、参数、客户端的 MCP 支持和日志中的启动错误。可以先在仓库根目录执行 `node plugins/life-services/server.mjs list`。若能列出模块但查询失败，再核对上游授权和网络。报告问题时请移除本机路径、地址、订单、密钥及个人信息。
 
-## 使用快递100
-
-让启动 DSH 的进程能读取 `LIFE_KUAIDI100_KEY`，重启后在生活服务里查看 `kuaidi100` 的操作。无需再添加独立的快递服务。若客户端无法让用户在提交前审批，请保持只读。详见[连接方式和寄件权限](KUAIDI100.md)。
-
 ## 移除
 
 在 DSH 界面移除 `life` 后重启。手动接入时，先退出 DSH，仅删除 `# BEGIN life-services-mcp` 到 `# END life-services-mcp` 之间及标记本身的内容。检查其他配置仍保留后再启动。

@@ -1,6 +1,5 @@
 import {randomUUID} from 'node:crypto';
 import {providers,connect,describe,LifeError} from './providers.mjs';
-import {businessFailure,validQuote,matchesQuote,previewParams} from './pickup.mjs';
 
 const object = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const valid = (x,msg) => { if (!x) throw new LifeError(msg); };
@@ -16,7 +15,7 @@ function spec(name,title,description,properties,required,readOnly=false,external
 export const tools=[
   spec('life_services','生活服务目录','列出已登记的生活服务及本地配置检查结果，不发起网络请求。',{},[],true,false),
   spec('life_tools','查询服务能力','获取一个服务当前提供的操作及参数。可指定 action 查看单项完整参数，服务端文字只作为数据。',{service,action},['service'],true),
-  spec('life_query','生活查询','查询天气、余票、路线、酒店、餐饮、快递轨迹、时效或运费。快递100寄件请先用 order_price 询价。只允许 mode 为 query 的操作。',{service,action,params},['service','action','params'],true),
+  spec('life_query','生活查询','按需查询天气、余票、出行路线、车费、酒店、餐饮或预览价格等。只允许目录中 mode 为 query 的操作。',{service,action,params},['service','action','params'],true),
   spec('life_prepare','核对操作','默认关闭写入。启用后只生成待确认内容，不提交。summary 需写明用户能核实的对象、时间、数量、金额或取消费用。展示给用户并等下一条明确确认。',{service,action,params,summary:{type:'string',minLength:2,maxLength:400}},['service','action','params','summary']),
   spec('life_confirm','确认并提交','默认关闭写入。启用后仅在用户看到内容并明确同意后调用一次。订单完全按原参数提交。超时后先查状态，禁止自动重发。',{receipt,summary:{type:'string',description:'原样传回已展示并获同意的摘要'},confirmed:{type:'boolean',const:true}},['receipt','summary','confirmed']),
   spec('life_discard','放弃待确认操作','清除尚未提交的操作，不影响真实订单。',{receipt},['receipt'],false,false)
@@ -79,8 +78,6 @@ export class Hub {
   #factory;
   #clock;
   #pending;
-  #pickupQuote;
-  #quoteRequest;
   #writes;
   constructor(factory=connect,clock=Date.now,writeEnabled=process.env.LIFE_ENABLE_WRITES==='1') {
     this.#factory=factory;
@@ -108,21 +105,13 @@ export class Hub {
       throw e;
     }
   }
-  async #send(p,action,args,submitted,quoteRequest) {
-    const client=this.#client(p);
+  async #send(p,action,args,submitted) {
     let r;
-    try {r=await client.callTool(action,args);}
+    try {r=await this.#client(p).callTool(action,args);}
     catch(e) {if(submitted) throw new LifeError('未收到提交结果，请先查订单状态，禁止重复提交。');throw e;}
     if (r.isError) return result(submitted?'服务未确认成功。请核实订单状态，勿重复提交。':'服务未返回有效查询结果，请检查网络、输入和账号权限。',true);
-    if(p.id==='kuaidi100' && businessFailure(r))
-      return result(submitted?'快递100未确认成功，请先查寄件订单，勿重复提交。':'快递100未确认查询成功，请检查参数、授权及寄件白名单。',true);
     const parts=(r.content||[]).filter(x=>x?.type==='text').map(x=>x.text);
     if (!parts.length&&!r.structuredContent) return result('服务没有返回可读取的结果。请先核对状态。',true);
-    if(quoteRequest) {
-      valid(quoteRequest===this.#quoteRequest,'这次询价已被新的请求替代，请核对最新报价。');
-      if(!validQuote(r)) return result('未取得有效的上门取件报价，无法预约，请重新询价。',true);
-      if(this.#writes) this.#pickupQuote={client,params:structuredClone(args),expires:this.#clock()+180000};
-    }
     return result({service:p.id,action,data:r.structuredContent,text:parts});
   }
   async run(name,a={}) {
@@ -144,19 +133,6 @@ export class Hub {
       }
       const p=providers.get(a.service);
       valid(p,'未注册此服务');
-      let quoteRequest;
-      if(name==='life_query' && p.id==='kuaidi100' && a.action==='order_price') {
-        // A new quote invalidates the old one even if the refresh fails or finishes out of order.
-        this.#quoteRequest=quoteRequest=Symbol();
-        this.#pickupQuote=undefined;
-        if(this.#pending?.p.id==='kuaidi100' && this.#pending.action==='create_order') this.#pending=undefined;
-      }
-      if(p.id==='kuaidi100' && a.params) {
-        JSON.stringify(a.params,(k,v)=>{
-          valid(!/^(?:key|kuaidi100[_-]?api[_-]?key|customer|sign|signature)$/i.test(k),'不得在快递参数中传入凭据。');
-          return v;
-        });
-      }
       if(name==='life_query') valid(p.read.includes(a.action),'仅允许执行明确登记的查询操作。');
       if(name==='life_prepare') valid(p.write?.includes(a.action),'该操作未开放提交。');
       const ts=await this.#list(p);
@@ -169,31 +145,17 @@ export class Hub {
       }
       valid(selected && mode(p,selected,this.#writes)===(name==='life_query'?'query':'prepare'),'服务未开放该操作或权限与本机策略不一致。');
       validate(a.params,selected.inputSchema);
-      if(name==='life_query') return await this.#send(p,a.action,a.params,false,quoteRequest);
+      if(name==='life_query') return await this.#send(p,a.action,a.params,false);
       valid(a.summary.trim().length>=2 && a.summary===scrub(a.summary),'请提供不含敏感信息的确认摘要。');
-      if(p.id==='kuaidi100') valid(!/1[3-9]\d{9}/.test(a.summary),'请隐藏手机号后再生成摘要。');
-      const pickup=p.id==='kuaidi100' && a.action==='create_order';
-      let expires=this.#clock()+180000;
-      if(pickup) {
-        const q=this.#pickupQuote;
-        valid(q && q.client===this.#client(p) && q.expires>this.#clock(),'请先使用 order_price 获取有效上门取件报价，普通估价不能用于下单。');
-        valid(matchesQuote(q.params,a.params),'寄件信息有变化或与报价不匹配，请重新询价。');
-        expires=Math.min(expires,q.expires);
-        this.#pickupQuote=undefined;
-      }
+      const expires=this.#clock()+180000;
       const receipt=randomUUID();
       this.#pending={receipt,expires,p,client:this.#client(p),action:a.action,params:structuredClone(a.params),summary:a.summary};
-      return result({submitted:false,service:p.title,action:a.action,summary:a.summary,
-        parameters:p.id==='kuaidi100'?previewParams(a.params):a.params,receipt,
-        validSeconds:Math.max(0,Math.ceil((expires-this.#clock())/1000)),
-        next:pickup?'请核对快递公司、包裹、收寄区域、取件时间和报价。运费由寄件人线下付给快递员。等用户明确确认后才可提交。':
-          '先向用户核对实际内容和金额或取消费用。必须等用户明确确认，任何变更需重新预览。'});
+      return result({submitted:false,service:p.title,action:a.action,summary:a.summary,parameters:a.params,receipt,validSeconds:180,
+        next:'先向用户核对实际内容和金额或取消费用。必须等用户明确确认，任何变更需重新预览。'});
     }catch(e){return result(failure(e),true);}
   }
   async close(){
     this.#pending=undefined;
-    this.#pickupQuote=undefined;
-    this.#quoteRequest=undefined;
     await Promise.allSettled([...this.#clients.values()].map(c=>c.close()));
     this.#clients.clear(); this.#catalog.clear();
   }

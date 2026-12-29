@@ -7,7 +7,7 @@ import { providers, remoteOptions } from '../src/providers.mjs';
 const routes = {
   weather: 'weather_now', rail: 'get-tickets', amap: 'maps_direction_driving',
   didi: 'maps_direction_driving', flyai: 'search_flight', hotel: 'searchHotels',
-  luckin: 'queryShopList', mcd: 'query-meals', kuaidi100: 'query_trace'
+  luckin: 'queryShopList', mcd: 'query-meals'
 };
 const text = result => result.content[0].text;
 function success(result) {
@@ -50,7 +50,7 @@ function setup(t, hooks = {}) {
   return {state, run: (name, args) => hub.run(name, args), close: () => hub.close()};
 }
 
-test('hub routes all nine services, including same-named actions, with independent catalogs', async t => {
+test('hub routes all eight services, including same-named actions, with independent catalogs', async t => {
   const {run, state} = setup(t);
   const schema = tools.find(t => t.name === 'life_query').inputSchema;
   assert.equal(tools.find(t => t.name === 'life_query').annotations.readOnlyHint, true);
@@ -69,7 +69,7 @@ test('hub routes all nine services, including same-named actions, with independe
   }));
   assert.deepEqual(state.created.sort(), Object.keys(routes).sort());
   assert.deepEqual(state.listed.sort(), Object.keys(routes).sort());
-  assert.equal(state.calls.length, 9);
+  assert.equal(state.calls.length, 8);
 });
 
 test('hub rejects unknown services, cross-service actions and read/write confusion before dispatch', async t => {

@@ -8,7 +8,7 @@
 
 > “查一下明天苏州的天气，再看南京出发、上午九点前到的高铁。如果没接入 12306，只告诉我天气和缺少的配置。”
 
-[Codex 接入](docs/CODEX.md) · [DSH 接入](docs/DSH.md) · [快递100](docs/KUAIDI100.md) · [服务与授权](#服务与授权) · [安全与隐私](#安全与隐私) · [开发与扩展](#开发与扩展)
+[Codex 接入](docs/CODEX.md) · [DSH 接入](docs/DSH.md) · [服务与授权](#服务与授权) · [安全与隐私](#安全与隐私) · [开发与扩展](#开发与扩展)
 
 ## 先跑通一次查询
 
@@ -38,7 +38,7 @@ node plugins/life-services/server.mjs check weather
 
 ## 服务与授权
 
-下表列出 9 个已登记的模块。只有天气内置了完整查询程序。外部服务的功能取决于账号授权、地区和上游实际公布的工具。插件不提供共享账号、付费额度或第三方程序。
+下表列出 8 个已登记的模块。只有天气内置了完整查询程序。外部服务的功能取决于账号授权、地区和上游实际公布的工具。插件不提供共享账号、付费额度或第三方程序。
 
 | 模块 | 能做什么 | 启动 MCP 进程时提供 |
 | --- | --- | --- |
@@ -50,7 +50,6 @@ node plugins/life-services/server.mjs check weather
 | `hotel` | RollingGo 酒店、房型、报价和订单 | `LIFE_HOTEL_TOKEN` |
 | `luckin` | 瑞幸门店、商品、试算和订单 | `LIFE_LUCKIN_TOKEN` |
 | `mcd` | 麦当劳门店、营养、优惠券和订单 | `LIFE_MCD_TOKEN` |
-| `kuaidi100` | [快递100](docs/KUAIDI100.md) 物流轨迹、承运商识别、时效、运费、上门取件和查单取消 | `LIFE_KUAIDI100_KEY` 或 `KUAIDI100_API_KEY`，上门取件需额外开通 |
 
 本地脚本使用绝对路径，支持 `.js`、`.cjs`、`.mjs`。请先单独安装并验证对应的 MCP 程序，工具名需匹配[服务注册表](plugins/life-services/providers.json)。请从服务提供方取得自己的授权，通过客户端的安全配置或受控环境变量传入进程。这个项目不会自动读取 `.env` 文件。
 

@@ -168,7 +168,7 @@ export class HttpClient {
   async #initialize(session) {
     const reply = await this.#exchange(session, 'initialize', {
       protocolVersion: this.#preferred, capabilities: {},
-      clientInfo: { name: 'life-services', version: '1.1.0' },
+      clientInfo: { name: 'life-services', version: '1.0.0' },
     });
     check(VERSIONS.has(reply.protocolVersion), '远端 MCP 协议版本不兼容');
     session.version = reply.protocolVersion;

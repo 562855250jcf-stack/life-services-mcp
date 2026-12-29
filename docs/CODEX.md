@@ -19,14 +19,6 @@ node scripts/codex-config.mjs
 
 如果已经存在 `[mcp_servers.life]` 或对应的工具配置，请更新原段落，避免同名表重复。不要把生成结果直接重定向覆盖原文件。移动仓库或更换 Node 路径后，重新生成并合并配置。
 
-要使用[快递100](KUAIDI100.md)，运行 `node scripts/codex-config.mjs --kuaidi100`。生成器只传递变量名。已有其他服务时，请合并环境变量列表，保留原有授权配置。市场插件已声明这些变量名。
-
-### Windows 旧版独立项目升级
-
-如果原项目只配置了旧版 `life` 和 `life_confirm` 审批，且本仓库位于原项目的下一层目录，可以双击 [Enable-Kuaidi100.cmd](../Enable-Kuaidi100.cmd)。先核对显示的项目路径。输入 Y 后脚本会备份项目配置，更新服务入口，使用只读模式并允许生活服务复用本机 DSH 授权。DSH 配置本身保持不变。已有其他服务或自定义选项时请手动合并。
-
-第二次提示可直接回车跳过，也可输入 Y 打开 Windows 环境变量设置，在用户变量中新建 `LIFE_KUAIDI100_KEY`。同一用户的其他程序也可能读取用户环境变量。请勿把 Key 填进命令窗口。保存后完全退出客户端，再打开项目。只检查原配置可运行 `node scripts/enable-kuaidi100.mjs --preview`。回退时将同目录的 `config.toml.before-kuaidi100-*.bak` 还原成 `config.toml`，保留之后手动添加的其他设置。
-
 ## 方式二 · 安装市场插件
 
 此方式同时提供 MCP 和随附的操作说明。确保 Codex 所在环境能通过 `node` 命令启动 Node。支持插件管理的 Codex CLI 可直接添加仓库作为市场来源。
