@@ -46,5 +46,5 @@ test('local plugin manifest, executable, skill and registered services agree',()
   assert.equal(mcp.mcpServers.life.command,'node');
   assert.deepEqual(mcp.mcpServers.life.args,['./server.mjs']);
   assert.match(readFileSync(new URL('../skills/life-services/SKILL.md',import.meta.url),'utf8'),/life_prepare/);
-  assert.equal(json('providers.json').length>=8,true);
+  assert.equal(json('providers.json').length>=9,true);
 });

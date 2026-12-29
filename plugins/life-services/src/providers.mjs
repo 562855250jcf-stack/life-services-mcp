@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {homedir} from 'node:os';
 import {resolve, join, dirname, isAbsolute} from 'node:path';
 import {HttpClient} from './http-client.mjs';
+import {ExpressSseClient} from './express-sse.mjs';
 import {WeatherClient} from './weather.mjs';
 import {StdioClient} from './stdio-client.mjs';
 
@@ -72,9 +73,41 @@ export function localOptions(p,env=process.env) {
   ensure(p.auth==='token','不支持的服务授权方式');
   return remoteOptions(p,{endpoint:p.endpoint,token:env[prefix+'TOKEN']});
 }
+// Kuaidi100 supports three independent transports. Never fall back after a failed POST.
+function expressClient(p, env) {
+  const key = (env.LIFE_KUAIDI100_KEY ?? env.KUAIDI100_API_KEY ?? '').trim();
+  ensure(key, '未设置 LIFE_KUAIDI100_KEY 或 KUAIDI100_API_KEY，寄件另需开通权限');
+  ensure(/^[\x21-\x7e]{1,2048}$/.test(key), '快递100 Key 格式无效');
+  const transport = env.LIFE_KUAIDI100_TRANSPORT || 'streamable';
+  if (transport==='streamable') {
+    ensure(p.endpoint==='https://api.kuaidi100.com/mcp/streamable' && p.auth==='key', '快递100地址不符');
+    return new HttpClient(localOptions(p,{LIFE_KUAIDI100_KEY:key}));
+  }
+  if (transport==='sse') return new ExpressSseClient({key,timeoutMs:p.timeoutMs});
+  ensure(transport==='stdio', 'LIFE_KUAIDI100_TRANSPORT 仅支持 streamable、sse、stdio');
+  const entry=env.LIFE_KUAIDI100_ENTRY;
+  ensure(entry && isAbsolute(entry) && /\.[cm]?js$/i.test(entry) && statSync(entry,{throwIfNoEntry:false})?.isFile(),
+    '请将 LIFE_KUAIDI100_ENTRY 设为已安装的快递100 Node MCP 入口绝对路径');
+  const client=new StdioClient({command:process.execPath,args:[entry],cwd:dirname(entry),
+    env:{KUAIDI100_API_KEY:key},timeoutMs:p.timeoutMs});
+  // A local provider can echo credentials in metadata just as a remote provider can.
+  function checked(r) {
+    const serialized=JSON.stringify(r);
+    const literal=key.length<6 ? JSON.stringify(key) : JSON.stringify(key).slice(1,-1);
+    ensure(!serialized.includes(literal) && (key.length<6 || !serialized.includes(encodeURIComponent(key))),
+      '快递100响应包含授权信息，已拦截');
+    return r;
+  }
+  return {
+    async listTools(){return checked(await client.listTools());},
+    async callTool(name,args){return checked(await client.callTool(name,args));},
+    close(){return client.close();}
+  };
+}
 // User-supplied environment settings always take priority over optional DSH reuse.
 export function connect(p,env=process.env) {
   try {
+    if (p.id==='kuaidi100') return expressClient(p,env);
     if (p.id==='weather' && p.source==='builtin') return new WeatherClient();
     const prefix='LIFE_'+p.id.toUpperCase()+'_';
     const reuse=env.LIFE_USE_DSH==='1' && p.source!=='local';
@@ -104,6 +137,11 @@ export function connect(p,env=process.env) {
 export function describe(p) {
   const builtin=p.source==='builtin';
   const r={id:p.id,name:p.title,description:p.about,via:builtin?'内置':p.entry?'本地程序':'HTTPS'};
+  if(p.id==='kuaidi100') {
+    const name=process.env.LIFE_KUAIDI100_TRANSPORT||'streamable';
+    r.via=({streamable:'Streamable HTTP (HTTPS)',sse:'SSE (HTTPS)',stdio:'Node stdio'})[name]||'未识别';
+    r.pickup='寄件需服务商对 Key 加白。报价后由用户确认，运费线下支付。';
+  }
   try { connect(p); return {...r,config:builtin?'内置，实时查询需要网络':'已配置，未验证连接'}; }
   catch(e) {return {...r,config:e.message};}
 }

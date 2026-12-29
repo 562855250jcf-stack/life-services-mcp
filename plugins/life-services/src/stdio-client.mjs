@@ -118,7 +118,7 @@ function request(c, method, params, timeout) {
 async function initialize(c, options) {
   const result = await request(c, 'initialize', {
     protocolVersion: options.protocolVersion, capabilities: {},
-    clientInfo: { name: 'life-services', version: '1.0.0' }
+    clientInfo: { name: 'life-services', version: '1.1.0' }
   }, options.timeoutMs);
   if (!VERSIONS.has(result.protocolVersion) || !object(result.capabilities?.tools)) {
     throw new Error('本地服务不支持所需的 MCP 工具协议。');

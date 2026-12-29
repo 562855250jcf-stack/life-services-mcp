@@ -13,6 +13,9 @@ process.stdout.write([
   'startup_timeout_sec = 15',
   'tool_timeout_sec = 150',
   'enabled = true',
+  ...(process.argv.includes('--kuaidi100') ? [
+    'env_vars = ["LIFE_KUAIDI100_KEY", "KUAIDI100_API_KEY", "LIFE_KUAIDI100_TRANSPORT", "LIFE_KUAIDI100_ENTRY"]'
+  ] : []),
   '',
   '[mcp_servers.life.tools.life_confirm]',
   'approval_mode = "prompt"',

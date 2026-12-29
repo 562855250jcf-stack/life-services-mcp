@@ -191,5 +191,27 @@
       "mall-create-order",
       "party-order-create"
     ]
+  },
+  {
+    "id": "kuaidi100",
+    "title": "快递100",
+    "about": "查物流、认快递公司、估时效与运费。获授权后可询价、预约上门取件、查单和取消，运费线下付给快递员。",
+    "source": "local",
+    "endpoint": "https://api.kuaidi100.com/mcp/streamable",
+    "auth": "key",
+    "timeoutMs": 30000,
+    "read": [
+      "query_trace",
+      "auto_number",
+      "estimate_time",
+      "estimate_time_with_logistic",
+      "estimate_price",
+      "order_price",
+      "query_order"
+    ],
+    "write": [
+      "create_order",
+      "cancel_order"
+    ]
   }
 ]

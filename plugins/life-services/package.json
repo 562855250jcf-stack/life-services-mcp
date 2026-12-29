@@ -1,6 +1,6 @@
 {
   "name": "life-services",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "生活服务 MCP，兼容 Codex 与 DeepSeek Harness",
